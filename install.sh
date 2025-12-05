@@ -45,16 +45,15 @@ create_user() {
 }
 
 build_rust_binaries() {
-    export CARGO_TARGET_DIR="$REPO_DIR/target"
-    cargo build --release --manifest-path "$REPO_DIR/server/Cargo.toml"
-    cargo build --release --manifest-path "$REPO_DIR/reader-daemon/Cargo.toml"
+    export CARGO_TARGET_DIR="$INSTALL_DIR/target"
+    cargo build --release --manifest-path "$INSTALL_DIR/server/Cargo.toml"
+    cargo build --release --manifest-path "$INSTALL_DIR/reader-daemon/Cargo.toml"
 
-    install -Dm755 "$REPO_DIR/target/release/huthcard-server" "$BIN_DIR/huthcard-server"
-    install -Dm755 "$REPO_DIR/target/release/huthcard-reader" "$BIN_DIR/huthcard-reader"
+    install -Dm755 "$INSTALL_DIR/target/release/huthcard-server" "$BIN_DIR/huthcard-server"
+    install -Dm755 "$INSTALL_DIR/target/release/huthcard-reader" "$BIN_DIR/huthcard-reader"
 }
 
 prepare_web() {
-    rsync -a --delete --exclude "node_modules" --exclude ".next" "$REPO_DIR/web/" "$INSTALL_DIR/web/"
     pushd "$INSTALL_DIR/web" >/dev/null
     npm ci
     npm run build
@@ -63,15 +62,15 @@ prepare_web() {
 
 copy_configs() {
     install -d "$CONFIG_DIR"
-    [[ -f "$CONFIG_DIR/server.env" ]] || cp "$REPO_DIR/config/server.env.example" "$CONFIG_DIR/server.env"
-    [[ -f "$CONFIG_DIR/reader.env" ]] || cp "$REPO_DIR/config/reader.env.example" "$CONFIG_DIR/reader.env"
-    [[ -f "$CONFIG_DIR/web.env" ]] || cp "$REPO_DIR/config/web.env.example" "$CONFIG_DIR/web.env"
+    [[ -f "$CONFIG_DIR/server.env" ]] || cp "$INSTALL_DIR/config/server.env.example" "$CONFIG_DIR/server.env"
+    [[ -f "$CONFIG_DIR/reader.env" ]] || cp "$INSTALL_DIR/config/reader.env.example" "$CONFIG_DIR/reader.env"
+    [[ -f "$CONFIG_DIR/web.env" ]] || cp "$INSTALL_DIR/config/web.env.example" "$CONFIG_DIR/web.env"
 }
 
 install_systemd() {
-    install -m 644 "$REPO_DIR/systemd/huthcard-server.service" /etc/systemd/system/
-    install -m 644 "$REPO_DIR/systemd/huthcard-reader.service" /etc/systemd/system/
-    install -m 644 "$REPO_DIR/systemd/huthcard-web.service" /etc/systemd/system/
+    install -m 644 "$INSTALL_DIR/systemd/huthcard-server.service" /etc/systemd/system/
+    install -m 644 "$INSTALL_DIR/systemd/huthcard-reader.service" /etc/systemd/system/
+    install -m 644 "$INSTALL_DIR/systemd/huthcard-web.service" /etc/systemd/system/
     systemctl daemon-reload
     systemctl enable --now huthcard-server.service
     systemctl enable --now huthcard-reader.service
@@ -79,7 +78,7 @@ install_systemd() {
 }
 
 configure_nginx() {
-    cp "$REPO_DIR/nginx/huthcard.conf" /etc/nginx/sites-available/huthcard.conf
+    cp "$INSTALL_DIR/nginx/huthcard.conf" /etc/nginx/sites-available/huthcard.conf
     ln -sf /etc/nginx/sites-available/huthcard.conf /etc/nginx/sites-enabled/huthcard.conf
     if [[ -f /etc/nginx/sites-enabled/default ]]; then
         rm /etc/nginx/sites-enabled/default
@@ -90,6 +89,18 @@ configure_nginx() {
 
 prepare_directories() {
     install -d "$INSTALL_DIR" "$BIN_DIR" "$DATA_DIR"
+}
+
+sync_source() {
+    rsync -a --delete \
+        --exclude ".git/" \
+        --exclude "target/" \
+        --exclude "server/target/" \
+        --exclude "reader-daemon/target/" \
+        --exclude "web/node_modules/" \
+        --exclude "web/.next/" \
+        --exclude "web/.turbo/" \
+        "$REPO_DIR"/ "$INSTALL_DIR"/
 }
 
 finalize_permissions() {
@@ -103,6 +114,7 @@ main() {
     ensure_rust
     create_user
     prepare_directories
+    sync_source
     build_rust_binaries
     prepare_web
     copy_configs

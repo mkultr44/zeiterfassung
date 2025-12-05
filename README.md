@@ -24,9 +24,9 @@ Ein Swipe startet eine Zeitbuchung. Derselbe Ausweis beendet die offene Buchung.
 
 Das Skript erledigt automatisch:
 - apt-Abhängigkeiten, Node.js 20 sowie Rustup installieren.
-- Systembenutzer `huthcard` anlegen und Verzeichnisstruktur unter `/opt/huthcard` erstellen.
+- Systembenutzer `huthcard` anlegen und den kompletten Projektstand nach `/opt/huthcard` synchronisieren.
 - Beide Rust-Projekte in Release-Qualität bauen und nach `/opt/huthcard/bin` kopieren.
-- Die Next.js-App nach `/opt/huthcard/web` synchronisieren, `npm ci` ausführen und `next build` erstellen.
+- Die Next.js-App direkt in `/opt/huthcard/web` per `npm ci` installieren und `next build` ausführen (Build-Artefakte bleiben dort bestehen).
 - Beispielkonfigurationen nach `/etc/huthcard/*.env` kopieren (nur wenn noch nicht vorhanden).
 - systemd-Units (`huthcard-server`, `huthcard-reader`, `huthcard-web`) installieren/aktivieren.
 - nginx mit dem Reverse-Proxy-Setup aus `nginx/huthcard.conf` konfigurieren.
