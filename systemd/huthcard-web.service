@@ -1,0 +1,16 @@
+[Unit]
+Description=Huthcard Next.js Frontend
+After=network.target huthcard-server.service
+Requires=huthcard-server.service
+
+[Service]
+User=huthcard
+Group=huthcard
+EnvironmentFile=/etc/huthcard/web.env
+WorkingDirectory=/opt/huthcard/web
+ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

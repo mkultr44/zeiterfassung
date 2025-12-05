@@ -1,0 +1,15 @@
+[Unit]
+Description=Huthcard Arbeitszeiterfassung - API Server
+After=network.target
+
+[Service]
+User=huthcard
+Group=huthcard
+EnvironmentFile=/etc/huthcard/server.env
+ExecStart=/opt/huthcard/bin/huthcard-server
+Restart=on-failure
+RestartSec=3
+WorkingDirectory=/opt/huthcard
+
+[Install]
+WantedBy=multi-user.target

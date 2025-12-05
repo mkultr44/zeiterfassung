@@ -1,0 +1,13 @@
+# Build Artifacts
+**/target/
+web/.next/
+web/.turbo/
+node_modules/
+
+# Env Files
+.env
+.env.*
+web/.env.local
+
+# Misc
+.DS_Store

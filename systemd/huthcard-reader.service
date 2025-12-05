@@ -1,0 +1,16 @@
+[Unit]
+Description=Huthcard Magnetkartenleser
+After=network.target
+Requires=huthcard-server.service
+
+[Service]
+User=huthcard
+Group=huthcard
+SupplementaryGroups=input
+EnvironmentFile=/etc/huthcard/reader.env
+ExecStart=/opt/huthcard/bin/huthcard-reader
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
